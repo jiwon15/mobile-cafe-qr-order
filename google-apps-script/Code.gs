@@ -1,3 +1,4 @@
+const SPREADSHEET_ID = "1lDMhY3bLF9Onx5MErPNJCohW8OEyxG6sIVlI7CSygEk";
 const SHEET_NAME = "Orders";
 
 function doPost(e) {
@@ -45,7 +46,7 @@ function doGet(e) {
 }
 
 function getOrdersSheet_() {
-  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = spreadsheet.getSheetByName(SHEET_NAME);
   if (!sheet) throw new Error(`Missing sheet: ${SHEET_NAME}`);
   return sheet;
