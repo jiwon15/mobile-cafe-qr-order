@@ -1,3 +1,5 @@
+import { submitOrderToSheet } from "./sheet-client.js";
+
 const menu = [
   {
     id: "vanilla-latte",
@@ -326,12 +328,18 @@ cartDrawer.addEventListener("click", (event) => {
   if (event.target === cartDrawer) closeCart();
 });
 
-orderButton.addEventListener("click", () => {
+orderButton.addEventListener("click", async () => {
   const items = getCartItems();
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const order = buildOrder(items, total);
   const names = order.items.map((item) => `${item.name} ${item.quantity}잔`).join(", ");
+  orderButton.disabled = true;
   storeOrder(order);
+  try {
+    await submitOrderToSheet(order);
+  } catch {
+    order.status = "접수 완료";
+  }
   receiptNumber.textContent = `접수번호 ${order.receipt}`;
   orderSummary.textContent = `${names} 주문이 접수되었습니다. 합계 ${money(total)}입니다.`;
   renderCompleteDetails(order);
