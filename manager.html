@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>카페 주문 관리</title>
+    <script type="module" crossorigin src="./assets/manager-HuS3ELrL.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="modulepreload" crossorigin href="./assets/sheet-client-B7ghEgfx.js">
+    <link rel="stylesheet" crossorigin href="./assets/manager-zr3ddqbW.css">
+  </head>
+  <body>
+    <main class="manager-shell">
+      <header class="manager-topbar">
+        <div>
+          <p class="eyebrow">Cafe Manager</p>
+          <h1>전체 주문내역</h1>
+        </div>
+        <button class="refresh-btn" id="refreshButton" type="button">새로고침</button>
+      </header>
+
+      <section class="summary-grid" aria-label="주문 요약">
+        <div>
+          <span>총 주문</span>
+          <strong id="totalOrders">0</strong>
+        </div>
+        <div>
+          <span>총 매출</span>
+          <strong id="totalSales">0원</strong>
+        </div>
+        <div>
+          <span>최근 접수</span>
+          <strong id="latestReceipt">-</strong>
+        </div>
+      </section>
+
+      <section class="setup-panel" id="setupPanel" hidden>
+        <strong>Google Sheets 연결이 필요합니다.</strong>
+        <p>`config.js`의 `SHEET_WEB_APP_URL`에 Apps Script Web app URL을 넣으면 이 화면에서 전체 주문을 볼 수 있습니다.</p>
+        <a id="sheetLink" href="#" target="_blank" rel="noreferrer">Google Sheet 열기</a>
+      </section>
+
+      <section class="orders-panel">
+        <div class="orders-header">
+          <h2>주문 목록</h2>
+          <span id="statusText">불러오는 중</span>
+        </div>
+        <div class="orders-list" id="ordersList"></div>
+      </section>
+    </main>
+
+  </body>
+</html>
