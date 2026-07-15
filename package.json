@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "build": "vite build",
+    "build": "vite build && node scripts/prepare-sites-build.js",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {},
