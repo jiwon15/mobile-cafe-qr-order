@@ -35,6 +35,23 @@
       </nav>
 
       <section class="menu-grid" id="menuGrid" aria-label="음료 메뉴"></section>
+
+      <section class="order-check" aria-labelledby="orderCheckTitle">
+        <div>
+          <p class="eyebrow">Order Check</p>
+          <h2 id="orderCheckTitle">주문 확인</h2>
+        </div>
+        <form class="check-form" id="checkForm">
+          <label for="checkNumber">접수번호</label>
+          <div class="check-input-row">
+            <input id="checkNumber" name="receipt" type="text" inputmode="text" autocomplete="off" placeholder="예: A-1234">
+            <button class="secondary-btn" type="submit">확인</button>
+          </div>
+        </form>
+        <div class="order-result" id="orderResult" aria-live="polite">
+          접수번호를 입력하면 주문 내역을 확인할 수 있습니다.
+        </div>
+      </section>
     </main>
 
     <aside class="drawer" id="cartDrawer" aria-hidden="true">
@@ -65,6 +82,7 @@
         <h2 id="completeTitle">주문완료</h2>
         <div class="receipt-number" id="receiptNumber">접수번호 A-0000</div>
         <p id="orderSummary">주문이 정상적으로 접수되었습니다.</p>
+        <button class="secondary-btn" id="checkLatestButton" type="button">이 주문 확인하기</button>
         <button class="primary-btn" id="newOrderButton" type="button">새 주문하기</button>
       </div>
     </section>

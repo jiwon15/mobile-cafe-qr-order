@@ -1,4 +1,4 @@
-import { createReadStream, existsSync } from "node:fs";
+import { createReadStream, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { createServer } from "node:http";
 
@@ -15,11 +15,11 @@ const types = {
 
 function fileForUrl(url) {
   const pathname = decodeURIComponent(new URL(url, "http://localhost").pathname);
-  const cleanPath = normalize(pathname).replace(/^(\.\.[/\\])+/, "");
-  const target = resolve(join(root, cleanPath === "/" ? "index.html" : cleanPath));
+  const cleanPath = normalize(pathname).replace(/^[/\\]+/, "").replace(/^(\.\.[/\\])+/, "");
+  const target = resolve(join(root, cleanPath === "" ? "index.html" : cleanPath));
 
   if (!target.startsWith(root)) return null;
-  if (existsSync(target)) return target;
+  if (existsSync(target) && statSync(target).isFile()) return target;
   return resolve(join(root, "index.html"));
 }
 

@@ -66,6 +66,8 @@ const menu = [
 
 const cart = new Map();
 const formatter = new Intl.NumberFormat("ko-KR");
+const orderStorageKey = "mobileCafeOrders";
+let latestReceipt = "";
 
 const menuGrid = document.querySelector("#menuGrid");
 const cartCount = document.querySelector("#cartCount");
@@ -77,15 +79,114 @@ const orderButton = document.querySelector("#orderButton");
 const completeModal = document.querySelector("#completeModal");
 const orderSummary = document.querySelector("#orderSummary");
 const receiptNumber = document.querySelector("#receiptNumber");
+const checkForm = document.querySelector("#checkForm");
+const checkNumber = document.querySelector("#checkNumber");
+const orderResult = document.querySelector("#orderResult");
+const checkLatestButton = document.querySelector("#checkLatestButton");
 
 function money(value) {
   return `${formatter.format(value)}원`;
 }
 
 function createReceiptNumber() {
-  const minutes = new Date().getHours() * 60 + new Date().getMinutes();
-  const sequence = Math.floor(1000 + Math.random() * 9000);
-  return `A-${String((minutes + sequence) % 10000).padStart(4, "0")}`;
+  const orders = loadOrders();
+  let receipt = "";
+  do {
+    const sequence = Math.floor(1000 + Math.random() * 9000);
+    receipt = `A-${sequence}`;
+  } while (orders.some((order) => order.receipt === receipt));
+  return receipt;
+}
+
+function loadOrders() {
+  try {
+    return JSON.parse(localStorage.getItem(orderStorageKey) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveOrders(orders) {
+  localStorage.setItem(orderStorageKey, JSON.stringify(orders.slice(-50)));
+}
+
+function formatDate(value) {
+  return new Intl.DateTimeFormat("ko-KR", {
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(new Date(value));
+}
+
+function normalizeReceipt(value) {
+  const compact = value.trim().toUpperCase().replace(/\s/g, "");
+  if (/^[A-Z]-\d{4}$/.test(compact)) return compact;
+  if (/^[A-Z]\d{4}$/.test(compact)) return `${compact[0]}-${compact.slice(1)}`;
+  if (/^\d{4}$/.test(compact)) return `A-${compact}`;
+  return compact;
+}
+
+function buildOrder(items, total) {
+  return {
+    receipt: createReceiptNumber(),
+    status: "접수 완료",
+    orderedAt: new Date().toISOString(),
+    total,
+    items: items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      quantity: item.quantity,
+      price: item.price
+    }))
+  };
+}
+
+function storeOrder(order) {
+  const orders = loadOrders();
+  orders.push(order);
+  saveOrders(orders);
+  latestReceipt = order.receipt;
+}
+
+function renderOrderResult(order) {
+  const itemRows = order.items.map((item) => `
+    <li>
+      <span>${item.name} ${item.quantity}잔</span>
+      <strong>${money(item.price * item.quantity)}</strong>
+    </li>
+  `).join("");
+
+  orderResult.innerHTML = `
+    <div class="result-head">
+      <span>${order.status}</span>
+      <strong>${order.receipt}</strong>
+    </div>
+    <p>${formatDate(order.orderedAt)} 주문</p>
+    <ul>${itemRows}</ul>
+    <div class="result-total">
+      <span>합계</span>
+      <strong>${money(order.total)}</strong>
+    </div>
+  `;
+}
+
+function checkOrder(receipt) {
+  const normalized = normalizeReceipt(receipt);
+  const order = loadOrders().find((item) => item.receipt === normalized);
+
+  if (!order) {
+    orderResult.innerHTML = `
+      <div class="empty-result">
+        <strong>주문을 찾을 수 없습니다.</strong>
+        <span>접수번호를 다시 확인해 주세요.</span>
+      </div>
+    `;
+    return;
+  }
+
+  checkNumber.value = order.receipt;
+  renderOrderResult(order);
 }
 
 function cupSvg(item) {
@@ -202,8 +303,10 @@ cartDrawer.addEventListener("click", (event) => {
 orderButton.addEventListener("click", () => {
   const items = getCartItems();
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const names = items.map((item) => `${item.name} ${item.quantity}잔`).join(", ");
-  receiptNumber.textContent = `접수번호 ${createReceiptNumber()}`;
+  const order = buildOrder(items, total);
+  const names = order.items.map((item) => `${item.name} ${item.quantity}잔`).join(", ");
+  storeOrder(order);
+  receiptNumber.textContent = `접수번호 ${order.receipt}`;
   orderSummary.textContent = `${names} 주문이 접수되었습니다. 합계 ${money(total)}입니다.`;
   cart.clear();
   renderCart();
@@ -215,6 +318,20 @@ orderButton.addEventListener("click", () => {
 document.querySelector("#newOrderButton").addEventListener("click", () => {
   completeModal.classList.remove("open");
   completeModal.setAttribute("aria-hidden", "true");
+});
+
+checkLatestButton.addEventListener("click", () => {
+  if (latestReceipt) {
+    checkOrder(latestReceipt);
+    completeModal.classList.remove("open");
+    completeModal.setAttribute("aria-hidden", "true");
+    document.querySelector("#orderCheckTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+});
+
+checkForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  checkOrder(checkNumber.value);
 });
 
 renderMenu();
