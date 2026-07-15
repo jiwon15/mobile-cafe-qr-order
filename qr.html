@@ -14,13 +14,13 @@
         <canvas id="qrCanvas" width="330" height="330" aria-label="모바일 메뉴 QR 코드"></canvas>
         <img class="qr-fallback" id="qrFallback" alt="모바일 메뉴 QR 코드" hidden>
         <p class="url" id="targetUrl"></p>
-        <a class="open-link" id="openMenuLink" href="./">메뉴 화면 열기</a>
+        <a class="open-link" id="openMenuLink" href="index.html">메뉴 화면 열기</a>
       </section>
     </main>
     <script type="module">
       import { drawQrCode } from "/qr.js";
 
-      const target = new URL("./", window.location.href).href;
+      const target = new URL("index.html", window.location.href).href;
       const qrFallback = document.querySelector("#qrFallback");
       document.querySelector("#targetUrl").textContent = target;
       document.querySelector("#openMenuLink").href = target;
