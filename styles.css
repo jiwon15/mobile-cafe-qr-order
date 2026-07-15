@@ -372,6 +372,18 @@ h1 {
   color: var(--muted);
 }
 
+.receipt-number {
+  width: fit-content;
+  margin: 14px auto 12px;
+  padding: 10px 16px;
+  border: 1px solid #b8ddd8;
+  border-radius: 8px;
+  background: #e8f5f2;
+  color: var(--accent-dark);
+  font-size: 22px;
+  font-weight: 900;
+}
+
 @media (min-width: 760px) {
   body {
     display: grid;

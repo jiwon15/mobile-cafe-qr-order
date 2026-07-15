@@ -76,9 +76,16 @@ const cartTotal = document.querySelector("#cartTotal");
 const orderButton = document.querySelector("#orderButton");
 const completeModal = document.querySelector("#completeModal");
 const orderSummary = document.querySelector("#orderSummary");
+const receiptNumber = document.querySelector("#receiptNumber");
 
 function money(value) {
   return `${formatter.format(value)}원`;
+}
+
+function createReceiptNumber() {
+  const minutes = new Date().getHours() * 60 + new Date().getMinutes();
+  const sequence = Math.floor(1000 + Math.random() * 9000);
+  return `A-${String((minutes + sequence) % 10000).padStart(4, "0")}`;
 }
 
 function cupSvg(item) {
@@ -196,6 +203,7 @@ orderButton.addEventListener("click", () => {
   const items = getCartItems();
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const names = items.map((item) => `${item.name} ${item.quantity}잔`).join(", ");
+  receiptNumber.textContent = `접수번호 ${createReceiptNumber()}`;
   orderSummary.textContent = `${names} 주문이 접수되었습니다. 합계 ${money(total)}입니다.`;
   cart.clear();
   renderCart();
