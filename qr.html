@@ -12,6 +12,7 @@
         <p class="eyebrow">Mobile Cafe Order</p>
         <h1>휴대폰으로 QR을 스캔하세요</h1>
         <canvas id="qrCanvas" width="330" height="330" aria-label="모바일 메뉴 QR 코드"></canvas>
+        <img class="qr-fallback" id="qrFallback" alt="모바일 메뉴 QR 코드" hidden>
         <p class="url" id="targetUrl"></p>
         <a class="open-link" id="openMenuLink" href="./">메뉴 화면 열기</a>
       </section>
@@ -20,9 +21,17 @@
       import { drawQrCode } from "/qr.js";
 
       const target = new URL("./", window.location.href).href;
+      const qrFallback = document.querySelector("#qrFallback");
       document.querySelector("#targetUrl").textContent = target;
       document.querySelector("#openMenuLink").href = target;
-      drawQrCode(document.querySelector("#qrCanvas"), target);
+
+      try {
+        await drawQrCode(document.querySelector("#qrCanvas"), target);
+      } catch (error) {
+        document.querySelector("#qrCanvas").hidden = true;
+        qrFallback.hidden = false;
+        qrFallback.src = `https://api.qrserver.com/v1/create-qr-code/?size=330x330&data=${encodeURIComponent(target)}`;
+      }
     </script>
   </body>
 </html>

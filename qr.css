@@ -53,6 +53,12 @@ canvas {
   border: 10px solid #fff;
 }
 
+.qr-fallback {
+  width: min(100%, 330px);
+  height: auto;
+  border: 10px solid #fff;
+}
+
 .url {
   margin: 16px 0;
   color: var(--muted);
