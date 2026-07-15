@@ -1,4 +1,4 @@
-function drawQrCode(canvas, text) {
+export function drawQrCode(canvas, text) {
   const version = 4;
   const size = 17 + version * 4;
   const dataCodewords = 80;

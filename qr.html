@@ -16,8 +16,9 @@
         <a class="open-link" id="openMenuLink" href="/">메뉴 화면 열기</a>
       </section>
     </main>
-    <script src="qr.js"></script>
-    <script>
+    <script type="module">
+      import { drawQrCode } from "/qr.js";
+
       const target = `${window.location.origin}/`;
       document.querySelector("#targetUrl").textContent = target;
       document.querySelector("#openMenuLink").href = target;

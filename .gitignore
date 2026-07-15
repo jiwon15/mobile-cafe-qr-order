@@ -1,0 +1,4 @@
+dist/
+node_modules/
+deploy-source-*.tar
+deploy-source-*.tar.gz
