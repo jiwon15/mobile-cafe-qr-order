@@ -1,0 +1,213 @@
+const menu = [
+  {
+    id: "vanilla-latte",
+    name: "바닐라 크림 라떼",
+    desc: "에스프레소, 바닐라, 부드러운 크림",
+    price: 5800,
+    category: "coffee",
+    color: "#f4e2c6",
+    accent: "#9b5b2e"
+  },
+  {
+    id: "americano",
+    name: "아메리카노",
+    desc: "고소하고 깔끔한 데일리 커피",
+    price: 4200,
+    category: "coffee",
+    color: "#e7d8c5",
+    accent: "#533526"
+  },
+  {
+    id: "coldbrew",
+    name: "콜드브루",
+    desc: "12시간 저온 추출한 깊은 풍미",
+    price: 5200,
+    category: "coffee",
+    color: "#d8ece8",
+    accent: "#2f514c"
+  },
+  {
+    id: "matcha",
+    name: "말차 라떼",
+    desc: "진한 제주 말차와 우유의 균형",
+    price: 5600,
+    category: "noncoffee",
+    color: "#e4eed1",
+    accent: "#59763c"
+  },
+  {
+    id: "choco",
+    name: "리얼 초코",
+    desc: "진한 카카오와 달콤한 밀크폼",
+    price: 5400,
+    category: "noncoffee",
+    color: "#eadbd0",
+    accent: "#6a3f32"
+  },
+  {
+    id: "grapefruit",
+    name: "자몽 에이드",
+    desc: "상큼한 자몽청과 톡 쏘는 탄산",
+    price: 5700,
+    category: "ade",
+    color: "#ffe0d9",
+    accent: "#d45745"
+  },
+  {
+    id: "lemon",
+    name: "레몬 허브 에이드",
+    desc: "레몬, 허브, 시원한 스파클링",
+    price: 5600,
+    category: "ade",
+    color: "#fff1bd",
+    accent: "#b58a10"
+  }
+];
+
+const cart = new Map();
+const formatter = new Intl.NumberFormat("ko-KR");
+
+const menuGrid = document.querySelector("#menuGrid");
+const cartCount = document.querySelector("#cartCount");
+const cartDrawer = document.querySelector("#cartDrawer");
+const cartList = document.querySelector("#cartList");
+const cartEmpty = document.querySelector("#cartEmpty");
+const cartTotal = document.querySelector("#cartTotal");
+const orderButton = document.querySelector("#orderButton");
+const completeModal = document.querySelector("#completeModal");
+const orderSummary = document.querySelector("#orderSummary");
+
+function money(value) {
+  return `${formatter.format(value)}원`;
+}
+
+function cupSvg(item) {
+  return `
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M18 19h28l-4 34H22L18 19Z" fill="#fff" stroke="${item.accent}" stroke-width="3" />
+      <path d="M21 26h22l-1.2 10H22.2L21 26Z" fill="${item.accent}" opacity="0.86" />
+      <path d="M24 12h16l3 7H21l3-7Z" fill="#fff" stroke="${item.accent}" stroke-width="3" />
+      <path d="M28 7h8" stroke="${item.accent}" stroke-width="3" stroke-linecap="round" />
+    </svg>
+  `;
+}
+
+function renderMenu(category = "all") {
+  const items = category === "all" ? menu : menu.filter((item) => item.category === category);
+  menuGrid.innerHTML = items.map((item) => `
+    <article class="menu-card">
+      <div class="drink-art" style="--drink-bg: ${item.color}">${cupSvg(item)}</div>
+      <div class="menu-info">
+        <h3>${item.name}</h3>
+        <p>${item.desc}</p>
+        <span class="price">${money(item.price)}</span>
+      </div>
+      <button class="add-btn" type="button" data-id="${item.id}" aria-label="${item.name} 추가">+</button>
+    </article>
+  `).join("");
+}
+
+function addToCart(id) {
+  cart.set(id, (cart.get(id) || 0) + 1);
+  renderCart();
+}
+
+function setQuantity(id, quantity) {
+  if (quantity <= 0) {
+    cart.delete(id);
+  } else {
+    cart.set(id, quantity);
+  }
+  renderCart();
+}
+
+function getCartItems() {
+  return [...cart.entries()].map(([id, quantity]) => ({
+    ...menu.find((item) => item.id === id),
+    quantity
+  }));
+}
+
+function renderCart() {
+  const items = getCartItems();
+  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  cartCount.textContent = count;
+  cartTotal.textContent = money(total);
+  orderButton.disabled = count === 0;
+  cartEmpty.classList.toggle("hidden", count > 0);
+
+  cartList.innerHTML = items.map((item) => `
+    <div class="cart-item">
+      <div>
+        <h3>${item.name}</h3>
+        <span>${money(item.price)} · ${money(item.price * item.quantity)}</span>
+      </div>
+      <div class="qty-control" aria-label="${item.name} 수량">
+        <button class="qty-btn" type="button" data-id="${item.id}" data-action="decrease" aria-label="수량 줄이기">−</button>
+        <strong>${item.quantity}</strong>
+        <button class="qty-btn" type="button" data-id="${item.id}" data-action="increase" aria-label="수량 늘리기">+</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openCart() {
+  cartDrawer.classList.add("open");
+  cartDrawer.setAttribute("aria-hidden", "false");
+}
+
+function closeCart() {
+  cartDrawer.classList.remove("open");
+  cartDrawer.setAttribute("aria-hidden", "true");
+}
+
+document.querySelector(".category-tabs").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-category]");
+  if (!button) return;
+  document.querySelectorAll(".category-tabs button").forEach((tab) => tab.classList.remove("active"));
+  button.classList.add("active");
+  renderMenu(button.dataset.category);
+});
+
+menuGrid.addEventListener("click", (event) => {
+  const button = event.target.closest(".add-btn");
+  if (!button) return;
+  addToCart(button.dataset.id);
+  openCart();
+});
+
+cartList.addEventListener("click", (event) => {
+  const button = event.target.closest(".qty-btn");
+  if (!button) return;
+  const quantity = cart.get(button.dataset.id) || 0;
+  setQuantity(button.dataset.id, button.dataset.action === "increase" ? quantity + 1 : quantity - 1);
+});
+
+document.querySelector("#cartOpen").addEventListener("click", openCart);
+document.querySelector("#cartClose").addEventListener("click", closeCart);
+
+cartDrawer.addEventListener("click", (event) => {
+  if (event.target === cartDrawer) closeCart();
+});
+
+orderButton.addEventListener("click", () => {
+  const items = getCartItems();
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const names = items.map((item) => `${item.name} ${item.quantity}잔`).join(", ");
+  orderSummary.textContent = `${names} 주문이 접수되었습니다. 합계 ${money(total)}입니다.`;
+  cart.clear();
+  renderCart();
+  closeCart();
+  completeModal.classList.add("open");
+  completeModal.setAttribute("aria-hidden", "false");
+});
+
+document.querySelector("#newOrderButton").addEventListener("click", () => {
+  completeModal.classList.remove("open");
+  completeModal.setAttribute("aria-hidden", "true");
+});
+
+renderMenu();
+renderCart();
