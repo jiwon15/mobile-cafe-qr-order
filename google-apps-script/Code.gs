@@ -45,6 +45,10 @@ function doGet(e) {
   return json_(payload);
 }
 
+function authorize() {
+  return getOrdersSheet_().getName();
+}
+
 function getOrdersSheet_() {
   const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = spreadsheet.getSheetByName(SHEET_NAME);
