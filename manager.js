@@ -10,6 +10,7 @@ const statusText = document.querySelector("#statusText");
 const setupPanel = document.querySelector("#setupPanel");
 const sheetLink = document.querySelector("#sheetLink");
 const refreshButton = document.querySelector("#refreshButton");
+let isLoading = false;
 
 function money(value) {
   return `${formatter.format(Number(value || 0))}원`;
@@ -57,6 +58,8 @@ function renderOrders(orders) {
 }
 
 async function loadOrders() {
+  if (isLoading) return;
+  isLoading = true;
   sheetLink.href = GOOGLE_SHEET_URL;
   setupPanel.hidden = hasSheetEndpoint();
   refreshButton.disabled = true;
@@ -71,8 +74,10 @@ async function loadOrders() {
     ordersList.innerHTML = `<div class="empty-state">주문내역을 불러오지 못했습니다.</div>`;
   } finally {
     refreshButton.disabled = false;
+    isLoading = false;
   }
 }
 
 refreshButton.addEventListener("click", loadOrders);
 loadOrders();
+setInterval(loadOrders, 5000);

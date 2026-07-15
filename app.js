@@ -335,13 +335,14 @@ orderButton.addEventListener("click", async () => {
   const names = order.items.map((item) => `${item.name} ${item.quantity}잔`).join(", ");
   orderButton.disabled = true;
   storeOrder(order);
+  const sheetResult = await submitOrderToSheet(order).catch(() => ({ ok: false }));
   try {
-    await submitOrderToSheet(order);
-  } catch {
-    order.status = "접수 완료";
-  }
+    order.status = sheetResult.skipped ? "접수 완료" : "접수 완료";
+  } catch {}
   receiptNumber.textContent = `접수번호 ${order.receipt}`;
-  orderSummary.textContent = `${names} 주문이 접수되었습니다. 합계 ${money(total)}입니다.`;
+  orderSummary.textContent = sheetResult.skipped
+    ? `${names} 주문이 접수되었습니다. 합계 ${money(total)}입니다. Google Sheets 연결 전이라 이 기기에서만 확인됩니다.`
+    : `${names} 주문이 접수되었습니다. 합계 ${money(total)}입니다.`;
   renderCompleteDetails(order);
   cart.clear();
   renderCart();
