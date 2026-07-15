@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mobile Cafe Order</title>
+    <script type="module" crossorigin src="./assets/main-xMScdlY4.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="stylesheet" crossorigin href="./assets/main-C2cTqgXx.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Table QR Order</p>
+          <h1>오늘의 카페 메뉴</h1>
+        </div>
+        <button class="cart-chip" id="cartOpen" type="button" aria-label="장바구니 열기">
+          <span>주문</span>
+          <strong id="cartCount">0</strong>
+        </button>
+      </header>
+
+      <section class="banner" aria-label="카페 추천 메뉴">
+        <div>
+          <p>Signature</p>
+          <h2>바닐라 크림 라떼</h2>
+          <span>부드러운 크림과 진한 에스프레소</span>
+        </div>
+      </section>
+
+      <nav class="category-tabs" aria-label="메뉴 카테고리">
+        <button class="active" type="button" data-category="all">전체</button>
+        <button type="button" data-category="coffee">커피</button>
+        <button type="button" data-category="noncoffee">논커피</button>
+        <button type="button" data-category="ade">에이드</button>
+      </nav>
+
+      <section class="menu-grid" id="menuGrid" aria-label="음료 메뉴"></section>
+
+      <section class="order-check" aria-labelledby="orderCheckTitle">
+        <div>
+          <p class="eyebrow">Order Check</p>
+          <h2 id="orderCheckTitle">주문 확인</h2>
+        </div>
+        <form class="check-form" id="checkForm">
+          <label for="checkNumber">접수번호</label>
+          <div class="check-input-row">
+            <input id="checkNumber" name="receipt" type="text" inputmode="text" autocomplete="off" placeholder="예: A-1234">
+            <button class="secondary-btn" type="submit">확인</button>
+          </div>
+        </form>
+        <div class="order-result" id="orderResult" aria-live="polite">
+          접수번호를 입력하면 주문 내역을 확인할 수 있습니다.
+        </div>
+      </section>
+    </main>
+
+    <aside class="drawer" id="cartDrawer" aria-hidden="true">
+      <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+        <div class="drawer-header">
+          <div>
+            <p class="eyebrow">Your Order</p>
+            <h2 id="cartTitle">선택한 음료</h2>
+          </div>
+          <button class="icon-btn" id="cartClose" type="button" aria-label="닫기">×</button>
+        </div>
+        <div class="cart-list" id="cartList"></div>
+        <div class="cart-empty" id="cartEmpty">아직 선택한 음료가 없습니다.</div>
+        <div class="checkout">
+          <div class="total-row">
+            <span>합계</span>
+            <strong id="cartTotal">0원</strong>
+          </div>
+          <button class="primary-btn" id="orderButton" type="button" disabled>주문 넣기</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="complete-modal" id="completeModal" aria-hidden="true">
+      <div class="complete-card" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
+        <div class="checkmark">✓</div>
+        <p class="eyebrow">Order Complete</p>
+        <h2 id="completeTitle">주문완료</h2>
+        <div class="receipt-number" id="receiptNumber">접수번호 A-0000</div>
+        <p id="orderSummary">주문이 정상적으로 접수되었습니다.</p>
+        <div class="complete-details" id="completeDetails" aria-label="주문 내역"></div>
+        <button class="secondary-btn" id="checkLatestButton" type="button">이 주문 확인하기</button>
+        <button class="primary-btn" id="newOrderButton" type="button">새 주문하기</button>
+      </div>
+    </section>
+
+  </body>
+</html>
