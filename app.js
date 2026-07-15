@@ -77,6 +77,7 @@ const cartEmpty = document.querySelector("#cartEmpty");
 const cartTotal = document.querySelector("#cartTotal");
 const orderButton = document.querySelector("#orderButton");
 const completeModal = document.querySelector("#completeModal");
+const completeDetails = document.querySelector("#completeDetails");
 const orderSummary = document.querySelector("#orderSummary");
 const receiptNumber = document.querySelector("#receiptNumber");
 const checkForm = document.querySelector("#checkForm");
@@ -149,7 +150,36 @@ function storeOrder(order) {
   latestReceipt = order.receipt;
 }
 
+function orderItemsHtml(order) {
+  return order.items.map((item) => `
+    <li>
+      <span>${item.name} ${item.quantity}잔</span>
+      <strong>${money(item.price * item.quantity)}</strong>
+    </li>
+  `).join("");
+}
+
+function orderDetailsHtml(order) {
+  return `
+    <div class="result-head">
+      <span>${order.status}</span>
+      <strong>${order.receipt}</strong>
+    </div>
+    <p>${formatDate(order.orderedAt)} 주문</p>
+    <div class="detail-label">주문내역</div>
+    <ul>${orderItemsHtml(order)}</ul>
+    <div class="result-total">
+      <span>합계</span>
+      <strong>${money(order.total)}</strong>
+    </div>
+  `;
+}
+
 function renderOrderResult(order) {
+  orderResult.innerHTML = orderDetailsHtml(order);
+}
+
+function renderCompleteDetails(order) {
   const itemRows = order.items.map((item) => `
     <li>
       <span>${item.name} ${item.quantity}잔</span>
@@ -157,12 +187,8 @@ function renderOrderResult(order) {
     </li>
   `).join("");
 
-  orderResult.innerHTML = `
-    <div class="result-head">
-      <span>${order.status}</span>
-      <strong>${order.receipt}</strong>
-    </div>
-    <p>${formatDate(order.orderedAt)} 주문</p>
+  completeDetails.innerHTML = `
+    <div class="complete-detail-title">주문내역</div>
     <ul>${itemRows}</ul>
     <div class="result-total">
       <span>합계</span>
@@ -308,6 +334,7 @@ orderButton.addEventListener("click", () => {
   storeOrder(order);
   receiptNumber.textContent = `접수번호 ${order.receipt}`;
   orderSummary.textContent = `${names} 주문이 접수되었습니다. 합계 ${money(total)}입니다.`;
+  renderCompleteDetails(order);
   cart.clear();
   renderCart();
   closeCart();
